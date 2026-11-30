@@ -1,0 +1,24 @@
+{% extends "library/base.html" %}
+
+{% block title %}{{ object }}{% endblock %}
+
+{% block content %}
+<h1>{{ object }}</h1>
+{% if model_name == "author" %}
+    <h2>Книжки автора</h2>
+    <ul>
+        {% for book in object.books.all %}
+        <li><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></li>
+        {% empty %}
+        <li>У цього автора поки немає книжок.</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Автор: <a href="{{ object.author.get_absolute_url }}">{{ object.author.name }}</a></p>
+{% endif %}
+<p>
+    <a href="{% url update_url_name object.pk %}">Редагувати</a>
+    <a href="{% url delete_url_name object.pk %}">Видалити</a>
+    <a href="{% url list_url_name %}">До списку</a>
+</p>
+{% endblock %}

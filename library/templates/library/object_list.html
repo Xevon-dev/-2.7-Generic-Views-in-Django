@@ -1,0 +1,15 @@
+{% extends "library/base.html" %}
+
+{% block title %}{{ model_label_plural|capfirst }}{% endblock %}
+
+{% block content %}
+<h1>{{ model_label_plural|capfirst }}</h1>
+<p><a href="{% url create_url_name %}">Додати {{ model_label }}</a></p>
+<ul>
+    {% for item in object_list %}
+    <li><a href="{{ item.get_absolute_url }}">{{ item }}</a></li>
+    {% empty %}
+    <li>Записів поки немає.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

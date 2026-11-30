@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Бібліотека{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'book-list' %}">Книжки</a>
+        <a href="{% url 'author-list' %}">Автори</a>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
