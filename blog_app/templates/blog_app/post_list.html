@@ -11,7 +11,12 @@
     {% for post in posts %}
     <li>
         <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
-        <span> — {{ post.owner }}</span>
+        <span> — {{ post.owner }} · {{ post.published_at }}</span>
+        {% if post.tags.all %}
+        <span>Теги:
+            {% for tag in post.tags.all %}{{ tag.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </span>
+        {% endif %}
     </li>
     {% empty %}
     <li>Дописів поки немає.</li>

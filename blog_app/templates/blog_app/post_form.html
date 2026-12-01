@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>{% if post %}Редагувати{% else %}Створити{% endif %} допис</h1>
+<p>Статус «Чернетка» не показується у загальному списку.</p>
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

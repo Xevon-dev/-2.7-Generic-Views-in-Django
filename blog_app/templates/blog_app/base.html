@@ -9,6 +9,8 @@
         <a href="{% url 'blog_app:post-list' %}">Блог</a>
         <a href="{% url 'book-list' %}">Бібліотека</a>
         {% if user.is_authenticated %}
+        <a href="{% url 'blog_app:my-posts' %}">Мої дописи</a>
+        <a href="{% url 'blog_app:post-create' %}">Створити допис</a>
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit">Вийти</button>

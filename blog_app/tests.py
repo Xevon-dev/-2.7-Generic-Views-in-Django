@@ -1,8 +1,9 @@
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Post
+from .models import Comment, Post
 
 
 class BlogPostViewsTests(TestCase):
@@ -16,6 +17,7 @@ class BlogPostViewsTests(TestCase):
             title="Перший допис",
             content="Текст публікації.",
             owner=self.owner,
+            status=Post.Status.PUBLISHED,
         )
 
     def test_post_list_and_slug_detail_routes_render_real_posts(self):
@@ -64,6 +66,7 @@ class BlogPostViewsTests(TestCase):
                 title=f"Допис {index}",
                 content=f"Текст {index}",
                 owner=self.owner,
+                status=Post.Status.PUBLISHED,
             )
 
         first_page = self.client.get(reverse("blog_app:post-list"))
@@ -125,3 +128,152 @@ class BlogPostViewsTests(TestCase):
         )
         self.assertRedirects(delete_response, reverse("blog_app:post-list"))
         self.assertFalse(Post.objects.filter(pk=self.post.pk).exists())
+
+    def test_published_manager_and_public_list_exclude_drafts(self):
+        draft = Post.objects.create(
+            title="Приватна чернетка",
+            content="Не публікувати.",
+            owner=self.owner,
+        )
+
+        self.assertNotIn(draft, Post.published.all())
+        response = self.client.get(reverse("blog_app:post-list"))
+        self.assertContains(response, self.post.title)
+        self.assertNotContains(response, draft.title)
+        self.assertEqual(list(Post.published.all()), [self.post])
+
+    def test_published_at_tracks_draft_publication_transitions(self):
+        post = Post.objects.create(
+            title="Чернетка",
+            content="Текст.",
+            owner=self.owner,
+        )
+        self.assertEqual(post.published_at, None)
+
+        post.status = Post.Status.PUBLISHED
+        post.save()
+        first_published_at = post.published_at
+        self.assertIsNotNone(first_published_at)
+
+        post.title = "Оновлений заголовок"
+        post.save(update_fields=["title"])
+        post.refresh_from_db()
+        self.assertEqual(post.published_at, first_published_at)
+
+        post.status = Post.Status.DRAFT
+        post.save()
+        self.assertEqual(post.published_at, first_published_at)
+        post.status = Post.Status.PUBLISHED
+        post.save()
+        self.assertGreater(post.published_at, first_published_at)
+
+    def test_my_posts_includes_only_current_users_published_and_draft_posts(self):
+        draft = Post.objects.create(
+            title="Моя чернетка",
+            content="Ще не опубліковано.",
+            owner=self.owner,
+        )
+        other_user = get_user_model().objects.create_user(
+            username="another-blogger",
+            password="password",
+        )
+        Post.objects.create(
+            title="Чужий допис",
+            content="Інший автор.",
+            owner=other_user,
+            status=Post.Status.PUBLISHED,
+        )
+
+        response = self.client.get(reverse("blog_app:my-posts"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            set(response.context["posts"]),
+            {self.post, draft},
+        )
+        self.assertContains(response, self.post.title)
+        self.assertContains(response, draft.title)
+        self.assertNotContains(response, "Чужий допис")
+
+    def test_my_posts_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("blog_app:my-posts"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/?next=", response["Location"])
+
+    def test_unrelated_users_cannot_view_a_draft_detail(self):
+        draft = Post.objects.create(
+            title="Чужа чернетка",
+            content="Приватний вміст.",
+            owner=self.owner,
+        )
+        self.client.logout()
+
+        response = self.client.get(draft.get_absolute_url())
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_comments_are_hidden_until_moderated(self):
+        comment_response = self.client.post(
+            self.post.get_absolute_url(),
+            {"name": "Читач", "email": "reader@example.com", "body": "Гарний допис."},
+        )
+        comment = Comment.objects.get(name="Читач")
+
+        self.assertRedirects(
+            comment_response,
+            f"{self.post.get_absolute_url()}#comments",
+        )
+        self.assertFalse(comment.active)
+        self.assertNotContains(self.client.get(self.post.get_absolute_url()), "Гарний допис.")
+
+        comment.active = True
+        comment.save()
+        self.assertContains(
+            self.client.get(self.post.get_absolute_url()),
+            "Гарний допис.",
+        )
+
+    def test_tags_and_similar_posts_show_published_matches_only(self):
+        self.post.tags.add("django", "generic-views")
+        similar = Post.objects.create(
+            title="Схожий допис",
+            content="Спільні теги.",
+            owner=self.owner,
+            status=Post.Status.PUBLISHED,
+        )
+        similar.tags.add("django")
+        draft = Post.objects.create(
+            title="Схожа чернетка",
+            content="Цей запис не має витекти.",
+            owner=self.owner,
+        )
+        draft.tags.add("django")
+
+        response = self.client.get(self.post.get_absolute_url())
+        rendered_similar_posts = response.context["similar_posts"]
+
+        self.assertContains(response, "generic-views")
+        self.assertIn(similar, rendered_similar_posts)
+        self.assertNotIn(draft, rendered_similar_posts)
+        self.assertNotContains(response, draft.title)
+
+    def test_admin_post_form_prepopulates_slug(self):
+        staff_user = get_user_model().objects.create_superuser(
+            username="admin",
+            email="admin@example.com",
+            password="password",
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get(reverse("admin:blog_app_post_add"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            admin.site._registry[Post].prepopulated_fields,
+            {"slug": ("title",)},
+        )
+        self.assertContains(response, "prepopulate.js")
+        self.assertContains(response, 'id="id_slug"')

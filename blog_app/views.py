@@ -1,8 +1,11 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
+from django.http import Http404, HttpResponseRedirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .models import Post
+from .forms import CommentForm, PostForm
+from .models import Comment, Post
 
 
 class OwnerRequiredMixin(LoginRequiredMixin):
@@ -16,16 +19,63 @@ class PostListView(ListView):
     context_object_name = "posts"
     paginate_by = 5
 
+    def get_queryset(self):
+        return Post.published.select_related("owner").prefetch_related("tags")
+
+
+class MyPostsView(LoginRequiredMixin, ListView):
+    model = Post
+    template_name = "blog_app/my_posts.html"
+    context_object_name = "posts"
+    paginate_by = 5
+
+    def get_queryset(self):
+        return Post.objects.filter(owner=self.request.user).prefetch_related("tags")
+
 
 class PostDetailView(DetailView):
     model = Post
     template_name = "blog_app/post_detail.html"
     context_object_name = "post"
 
+    def get_queryset(self):
+        queryset = Post.objects.select_related("owner").prefetch_related("tags")
+        if self.request.user.is_authenticated:
+            return queryset.filter(
+                Q(status=Post.Status.PUBLISHED) | Q(owner=self.request.user)
+            )
+        return queryset.filter(status=Post.Status.PUBLISHED)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["comments"] = self.object.comments.filter(active=True)
+        context["comment_form"] = context.get("comment_form", CommentForm())
+        context["similar_posts"] = [
+            post
+            for post in self.object.tags.similar_objects()
+            if post.pk != self.object.pk and post.status == Post.Status.PUBLISHED
+        ][:5]
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if self.object.status != Post.Status.PUBLISHED:
+            raise Http404
+
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = self.object
+            comment.save()
+            return HttpResponseRedirect(f"{self.object.get_absolute_url()}#comments")
+
+        context = self.get_context_data(comment_form=form)
+        return self.render_to_response(context, status=400)
+
 
 class PostCreateView(LoginRequiredMixin, CreateView):
     model = Post
-    fields = ["title", "content"]
+    form_class = PostForm
     template_name = "blog_app/post_form.html"
 
     def form_valid(self, form):
@@ -35,7 +85,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
 
 class PostUpdateView(OwnerRequiredMixin, UpdateView):
     model = Post
-    fields = ["title", "content"]
+    form_class = PostForm
     template_name = "blog_app/post_form.html"
     context_object_name = "post"
 
