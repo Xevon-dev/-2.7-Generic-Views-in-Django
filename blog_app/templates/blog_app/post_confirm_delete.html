@@ -1,0 +1,12 @@
+{% extends "blog_app/base.html" %}
+
+{% block title %}Видалити {{ post.title }}{% endblock %}
+
+{% block content %}
+<h1>Видалити допис «{{ post.title }}»?</h1>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Видалити</button>
+</form>
+<p><a href="{{ post.get_absolute_url }}">Скасувати</a></p>
+{% endblock %}

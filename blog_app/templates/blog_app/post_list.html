@@ -1,0 +1,31 @@
+{% extends "blog_app/base.html" %}
+
+{% block title %}Публікації{% endblock %}
+
+{% block content %}
+<h1>Публікації</h1>
+{% if user.is_authenticated %}
+<p><a href="{% url 'blog_app:post-create' %}">Створити допис</a></p>
+{% endif %}
+<ul>
+    {% for post in posts %}
+    <li>
+        <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+        <span> — {{ post.owner }}</span>
+    </li>
+    {% empty %}
+    <li>Дописів поки немає.</li>
+    {% endfor %}
+</ul>
+{% if is_paginated %}
+<nav aria-label="Пагінація">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">Попередня</a>
+    {% endif %}
+    <span>Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Наступна</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}
