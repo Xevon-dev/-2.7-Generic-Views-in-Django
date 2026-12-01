@@ -13,6 +13,9 @@
 </form>
 {% if query %}
 <p>{% blocktranslate count count=posts|length %}Знайдено {{ count }} допис{% plural %}Знайдено {{ count }} дописів{% endblocktranslate %}</p>
+{% if search_posts|length %}
+<p>{% translate "Останній результат" %}: {{ search_posts|last }}</p>
+{% endif %}
 {% endif %}
 {{ post_links|json_script:"blog-search-results" }}
 <ul>

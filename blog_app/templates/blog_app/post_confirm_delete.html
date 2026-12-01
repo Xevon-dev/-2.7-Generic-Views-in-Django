@@ -1,12 +1,13 @@
 {% extends "blog_app/base.html" %}
 
-{% block title %}Видалити {{ post.title }}{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Видалити" %} {{ post.title }}{% endblock %}
 
 {% block content %}
-<h1>Видалити допис «{{ post.title }}»?</h1>
+<h1>{% blocktranslate with title=post.title %}Видалити допис «{{ title }}»?{% endblocktranslate %}</h1>
 <form method="post">
     {% csrf_token %}
-    <button type="submit">Видалити</button>
+    <button type="submit">{% translate "Видалити" %}</button>
 </form>
-<p><a href="{{ post.get_absolute_url }}">Скасувати</a></p>
+<p><a href="{{ post.get_absolute_url }}">{% translate "Скасувати" %}</a></p>
 {% endblock %}

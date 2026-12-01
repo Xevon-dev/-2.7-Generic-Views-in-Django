@@ -58,9 +58,11 @@ class PostSearchView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["query"] = self.request.GET.get("q", "").strip()
+        search_posts = list(context["posts"])
+        context["search_posts"] = search_posts
         context["post_links"] = [
             {"title": post.title, "url": post.get_absolute_url()}
-            for post in context["posts"]
+            for post in search_posts
         ]
         return context
 

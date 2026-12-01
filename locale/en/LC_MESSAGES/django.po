@@ -7,6 +7,27 @@ msgstr ""
 msgid "Блог"
 msgstr "Blog"
 
+msgid "Бібліотека"
+msgstr "Library"
+
+msgid "Мої дописи"
+msgstr "My posts"
+
+msgid "Створити допис"
+msgstr "Create post"
+
+msgid "Створити"
+msgstr "Create"
+
+msgid "допис"
+msgstr "post"
+
+msgid "Вийти"
+msgstr "Log out"
+
+msgid "Увійти"
+msgstr "Log in"
+
 msgid "Пошук"
 msgstr "Search"
 
@@ -18,6 +39,60 @@ msgstr "Change"
 
 msgid "Публікації"
 msgstr "Posts"
+
+msgid "Дописів поки немає."
+msgstr "No posts yet."
+
+msgid "Теги"
+msgstr "Tags"
+
+msgid "Автор"
+msgstr "Author"
+
+msgid "Чернетка — видима лише вам."
+msgstr "Draft - visible only to you."
+
+msgid "Редагувати"
+msgstr "Edit"
+
+msgid "Видалити"
+msgstr "Delete"
+
+msgid "Схожі дописи"
+msgstr "Similar posts"
+
+msgid "Коментарі"
+msgstr "Comments"
+
+msgid "Схвалених коментарів поки немає."
+msgstr "No approved comments yet."
+
+msgid "Додати коментар"
+msgstr "Add comment"
+
+msgid "Надіслати на модерацію"
+msgstr "Submit for moderation"
+
+msgid "До списку"
+msgstr "Back to list"
+
+msgid "У вас поки немає дописів."
+msgstr "You have no posts yet."
+
+msgid "Статус «Чернетка» не показується у загальному списку."
+msgstr "The Draft status is not shown in the public list."
+
+msgid "Зберегти"
+msgstr "Save"
+
+msgid "Скасувати"
+msgstr "Cancel"
+
+msgid "Видалити допис «%(title)s»?"
+msgstr "Delete post \"%(title)s\"?"
+
+msgid "Останній результат"
+msgstr "Last result"
 
 msgid "Пошук дописів"
 msgstr "Search posts"
@@ -39,6 +114,33 @@ msgstr "Next"
 
 msgid "Пагінація"
 msgstr "Pagination"
+
+msgid "Зміст"
+msgstr "Content"
+
+msgid "Назва"
+msgstr "Title"
+
+msgid "Статус"
+msgstr "Status"
+
+msgid "Назва допису"
+msgstr "Post title"
+
+msgid "Ім’я"
+msgstr "Name"
+
+msgid "Е-пошта"
+msgstr "Email"
+
+msgid "Коментар"
+msgstr "Comment"
+
+msgid "Draft"
+msgstr "Draft"
+
+msgid "Published"
+msgstr "Published"
 
 msgid "Сторінка %(number)s з %(pages)s"
 msgstr "Page %(number)s of %(pages)s"

@@ -3,6 +3,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 from taggit.managers import TaggableManager
 
 
@@ -13,8 +14,8 @@ class PublishedPostManager(models.Manager):
 
 class Post(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "draft", "Чернетка"
-        PUBLISHED = "published", "Опубліковано"
+        DRAFT = "draft", _("Draft")
+        PUBLISHED = "published", _("Published")
 
     title = models.CharField(max_length=200)
     content = models.TextField()

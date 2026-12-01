@@ -1,14 +1,15 @@
 {% extends "blog_app/base.html" %}
 
-{% block title %}{% if post %}Редагувати{% else %}Створити{% endif %} допис{% endblock %}
+{% load i18n %}
+{% block title %}{% if post %}{% translate "Редагувати" %}{% else %}{% translate "Створити" %}{% endif %} {% translate "допис" %}{% endblock %}
 
 {% block content %}
-<h1>{% if post %}Редагувати{% else %}Створити{% endif %} допис</h1>
-<p>Статус «Чернетка» не показується у загальному списку.</p>
+<h1>{% if post %}{% translate "Редагувати" %}{% else %}{% translate "Створити" %}{% endif %} {% translate "допис" %}</h1>
+<p>{% translate "Статус «Чернетка» не показується у загальному списку." %}</p>
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Зберегти</button>
+    <button type="submit">{% translate "Зберегти" %}</button>
 </form>
-<p><a href="{% url 'blog_app:post-list' %}">Скасувати</a></p>
+<p><a href="{% url 'blog_app:post-list' %}">{% translate "Скасувати" %}</a></p>
 {% endblock %}

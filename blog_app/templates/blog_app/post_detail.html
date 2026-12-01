@@ -7,12 +7,12 @@
 <article>
     <h1>{{ post.title }}</h1>
     {{ post_links|json_script:"post-detail-data" }}
-    <p>Автор: {{ post.owner }} · {{ post.created_at }}</p>
+    <p>{% translate "Автор" %}: {{ post.owner }} · {{ post.created_at }}</p>
     {% if post.status == "draft" %}
-    <p>Чернетка — видима лише вам.</p>
+    <p>{% translate "Чернетка — видима лише вам." %}</p>
     {% endif %}
     {% if post.tags.all %}
-    <p>Теги:
+    <p>{% translate "Теги" %}:
         {% for tag in post.tags.all %}{{ tag.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
         {% if post.tags.count %}
         {% blocktranslate count count=post.tags.count %}({{ count }} тег){% plural %}({{ count }} тегів){% endblocktranslate %}
@@ -23,13 +23,13 @@
 </article>
 {% if user.is_authenticated and post.owner_id == user.pk %}
 <p>
-    <a href="{% url 'blog_app:post-update' post.slug %}">Редагувати</a>
-    <a href="{% url 'blog_app:post-delete' post.slug %}">Видалити</a>
+    <a href="{% url 'blog_app:post-update' post.slug %}">{% translate "Редагувати" %}</a>
+    <a href="{% url 'blog_app:post-delete' post.slug %}">{% translate "Видалити" %}</a>
 </p>
 {% endif %}
 {% if similar_posts %}
 <section>
-    <h2>Схожі дописи</h2>
+    <h2>{% translate "Схожі дописи" %}</h2>
     <ul>
         {% for similar_post in similar_posts %}
         <li><a href="{{ similar_post.get_absolute_url }}">{{ similar_post.title }}</a></li>
@@ -39,22 +39,22 @@
 {% endif %}
 {% if post.status == "published" %}
 <section id="comments">
-    <h2>Коментарі</h2>
+    <h2>{% translate "Коментарі" %}</h2>
     {% for comment in comments %}
     <article>
         <p>{{ comment.name }} · {{ comment.created_at }}</p>
         <div>{{ comment.body|linebreaksbr }}</div>
     </article>
     {% empty %}
-    <p>Схвалених коментарів поки немає.</p>
+    <p>{% translate "Схвалених коментарів поки немає." %}</p>
     {% endfor %}
-    <h3>Додати коментар</h3>
+    <h3>{% translate "Додати коментар" %}</h3>
     <form method="post">
         {% csrf_token %}
         {{ comment_form.as_p }}
-        <button type="submit">Надіслати на модерацію</button>
+        <button type="submit">{% translate "Надіслати на модерацію" %}</button>
     </form>
 </section>
 {% endif %}
-<p><a href="{% url 'blog_app:post-list' %}">До списку</a></p>
+<p><a href="{% url 'blog_app:post-list' %}">{% translate "До списку" %}</a></p>
 {% endblock %}

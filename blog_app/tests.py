@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from .models import Comment, Post
 
@@ -297,9 +298,17 @@ class BlogPostViewsTests(TestCase):
         )
 
         self.assertEqual(content_response.status_code, 200)
+        self.assertContains(content_response, self.post.title)
         self.assertEqual(tag_response.status_code, 200)
         self.assertContains(tag_response, self.post.title)
         self.assertNotContains(tag_response, draft.title)
+        self.assertNotContains(content_response, draft.title)
+
+        no_results_response = self.client.get(
+            reverse("blog_app:post-search"),
+            {"q": "неможливий-запит-xyz"},
+        )
+        self.assertContains(no_results_response, "Нічого не знайдено.")
 
     def test_language_switcher_sets_language_cookie(self):
         response = self.client.post(
@@ -309,6 +318,12 @@ class BlogPostViewsTests(TestCase):
 
         self.assertRedirects(response, reverse("blog_app:post-list"))
         self.assertEqual(response.cookies["django_language"].value, "en")
+
+        with translation.override("en"):
+            response = self.client.get(reverse("blog_app:post-list"))
+            self.assertContains(response, "<html lang=\"en\">")
+            self.assertContains(response, "Search")
+            self.assertContains(response, "Create post")
 
     def test_blog_templates_render_part_three_template_tools(self):
         self.post.tags.add("django")
