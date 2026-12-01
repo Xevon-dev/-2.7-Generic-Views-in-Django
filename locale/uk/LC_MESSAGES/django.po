@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+msgid "Блог"
+msgstr "Блог"
+
+msgid "Пошук"
+msgstr "Пошук"
+
+msgid "Мова"
+msgstr "Мова"
+
+msgid "Змінити"
+msgstr "Змінити"
+
+msgid "Публікації"
+msgstr "Публікації"
+
+msgid "Пошук дописів"
+msgstr "Пошук дописів"
+
+msgid "Запит або хеш-тег"
+msgstr "Запит або хеш-тег"
+
+msgid "Знайти"
+msgstr "Знайти"
+
+msgid "Нічого не знайдено."
+msgstr "Нічого не знайдено."
+
+msgid "Попередня"
+msgstr "Попередня"
+
+msgid "Наступна"
+msgstr "Наступна"
+
+msgid "Пагінація"
+msgstr "Пагінація"
+
+msgid "Сторінка %(number)s з %(pages)s"
+msgstr "Сторінка %(number)s з %(pages)s"
+
+msgid "Знайдено %(count)s допис"
+msgid_plural "Знайдено %(count)s дописів"
+msgstr[0] "Знайдено %(count)s допис"
+msgstr[1] "Знайдено %(count)s дописи"
+msgstr[2] "Знайдено %(count)s дописів"
+
+msgid "%(count)s тег"
+msgid_plural "%(count)s тегів"
+msgstr[0] "%(count)s тег"
+msgstr[1] "%(count)s теги"
+msgstr[2] "%(count)s тегів"

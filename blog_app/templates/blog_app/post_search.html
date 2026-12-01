@@ -1,0 +1,42 @@
+{% extends "blog_app/base.html" %}
+
+{% load i18n %}
+
+{% block title %}{% translate "Пошук дописів" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Пошук дописів" %}</h1>
+<form method="get">
+    <label for="post-search-input">{% translate "Запит або хеш-тег" %}</label>
+    <input id="post-search-input" name="q" value="{{ query }}" placeholder="#django або django">
+    <button type="submit">{% translate "Знайти" %}</button>
+</form>
+{% if query %}
+<p>{% blocktranslate count count=posts|length %}Знайдено {{ count }} допис{% plural %}Знайдено {{ count }} дописів{% endblocktranslate %}</p>
+{% endif %}
+{{ post_links|json_script:"blog-search-results" }}
+<ul>
+    {% for post in posts %}
+    <li>
+        <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+        {% if post.tags.count %}
+        <span>({% blocktranslate count count=post.tags.count %}{{ count }} тег{% plural %}{{ count }} тегів{% endblocktranslate %})</span>
+        {% endif %}
+        {% if forloop.last and posts|length %}<span> — {% translate "останній у результатах" %}</span>{% endif %}
+    </li>
+    {% empty %}
+    {% if query %}<li>{% translate "Нічого не знайдено." %}</li>{% endif %}
+    {% endfor %}
+</ul>
+{% if is_paginated %}
+<nav aria-label="{% translate 'Пагінація' %}">
+    {% if page_obj.has_previous %}
+    <a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">{% translate "Попередня" %}</a>
+    {% endif %}
+    <span>{% blocktranslate with number=page_obj.number pages=page_obj.paginator.num_pages %}Сторінка {{ number }} з {{ pages }}{% endblocktranslate %}</span>
+    {% if page_obj.has_next %}
+    <a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">{% translate "Наступна" %}</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -22,6 +22,48 @@ class PostListView(ListView):
     def get_queryset(self):
         return Post.published.select_related("owner").prefetch_related("tags")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["post_links"] = [
+            {"title": post.title, "url": post.get_absolute_url()}
+            for post in context["posts"]
+        ]
+        return context
+
+
+class PostSearchView(ListView):
+    model = Post
+    template_name = "blog_app/post_search.html"
+    context_object_name = "posts"
+    paginate_by = 5
+
+    def get_queryset(self):
+        queryset = Post.published.select_related("owner").prefetch_related("tags")
+        query = self.request.GET.get("q", "").strip()
+        if not query:
+            return queryset.none()
+
+        if query.startswith("#"):
+            tag = query[1:].strip()
+            if tag:
+                return queryset.filter(tags__name__iexact=tag).distinct()
+            return queryset.none()
+
+        return queryset.filter(
+            Q(title__icontains=query)
+            | Q(content__icontains=query)
+            | Q(tags__name__icontains=query)
+        ).distinct()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["query"] = self.request.GET.get("q", "").strip()
+        context["post_links"] = [
+            {"title": post.title, "url": post.get_absolute_url()}
+            for post in context["posts"]
+        ]
+        return context
+
 
 class MyPostsView(LoginRequiredMixin, ListView):
     model = Post
@@ -50,6 +92,9 @@ class PostDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["comments"] = self.object.comments.filter(active=True)
         context["comment_form"] = context.get("comment_form", CommentForm())
+        context["post_links"] = [
+            {"title": self.object.title, "url": self.object.get_absolute_url()}
+        ]
         context["similar_posts"] = [
             post
             for post in self.object.tags.similar_objects()

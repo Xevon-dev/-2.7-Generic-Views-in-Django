@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Блог"
+msgstr "Blog"
+
+msgid "Пошук"
+msgstr "Search"
+
+msgid "Мова"
+msgstr "Language"
+
+msgid "Змінити"
+msgstr "Change"
+
+msgid "Публікації"
+msgstr "Posts"
+
+msgid "Пошук дописів"
+msgstr "Search posts"
+
+msgid "Запит або хеш-тег"
+msgstr "Query or hash tag"
+
+msgid "Знайти"
+msgstr "Search"
+
+msgid "Нічого не знайдено."
+msgstr "Nothing found."
+
+msgid "Попередня"
+msgstr "Previous"
+
+msgid "Наступна"
+msgstr "Next"
+
+msgid "Пагінація"
+msgstr "Pagination"
+
+msgid "Сторінка %(number)s з %(pages)s"
+msgstr "Page %(number)s of %(pages)s"
+
+msgid "Знайдено %(count)s допис"
+msgid_plural "Знайдено %(count)s дописів"
+msgstr[0] "Found %(count)s post"
+msgstr[1] "Found %(count)s posts"
+
+msgid "%(count)s тег"
+msgid_plural "%(count)s тегів"
+msgstr[0] "%(count)s tag"
+msgstr[1] "%(count)s tags"

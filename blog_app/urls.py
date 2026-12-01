@@ -6,6 +6,7 @@ from .views import (
     PostDeleteView,
     PostDetailView,
     PostListView,
+    PostSearchView,
     PostUpdateView,
 )
 
@@ -14,6 +15,7 @@ app_name = "blog_app"
 
 urlpatterns = [
     path("posts/", PostListView.as_view(), name="post-list"),
+    path("search/", PostSearchView.as_view(), name="post-search"),
     path("posts/add/", PostCreateView.as_view(), name="post-create"),
     path("my-posts/", MyPostsView.as_view(), name="my-posts"),
     path("posts/<str:slug>/", PostDetailView.as_view(), name="post-detail"),

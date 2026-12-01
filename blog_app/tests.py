@@ -277,3 +277,48 @@ class BlogPostViewsTests(TestCase):
         )
         self.assertContains(response, "prepopulate.js")
         self.assertContains(response, 'id="id_slug"')
+
+    def test_search_finds_published_posts_by_content_and_hash_tag(self):
+        self.post.tags.add("django")
+        draft = Post.objects.create(
+            title="Чернетка про Django",
+            content="django secret",
+            owner=self.owner,
+        )
+        draft.tags.add("django")
+
+        content_response = self.client.get(
+            reverse("blog_app:post-search"),
+            {"q": "Текст"},
+        )
+        tag_response = self.client.get(
+            reverse("blog_app:post-search"),
+            {"q": "#django"},
+        )
+
+        self.assertEqual(content_response.status_code, 200)
+        self.assertEqual(tag_response.status_code, 200)
+        self.assertContains(tag_response, self.post.title)
+        self.assertNotContains(tag_response, draft.title)
+
+    def test_language_switcher_sets_language_cookie(self):
+        response = self.client.post(
+            reverse("set_language"),
+            {"language": "en", "next": reverse("blog_app:post-list")},
+        )
+
+        self.assertRedirects(response, reverse("blog_app:post-list"))
+        self.assertEqual(response.cookies["django_language"].value, "en")
+
+    def test_blog_templates_render_part_three_template_tools(self):
+        self.post.tags.add("django")
+        detail_response = self.client.get(self.post.get_absolute_url())
+        search_response = self.client.get(
+            reverse("blog_app:post-search"),
+            {"q": "#django"},
+        )
+
+        self.assertContains(detail_response, 'id="post-detail-data"')
+        self.assertContains(detail_response, "<p>")
+        self.assertContains(search_response, 'id="blog-search-results"')
+        self.assertContains(search_response, "останній у результатах")
