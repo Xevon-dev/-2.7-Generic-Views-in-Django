@@ -16,9 +16,11 @@
 {% else %}
     <p>Автор: <a href="{{ object.author.get_absolute_url }}">{{ object.author.name }}</a></p>
 {% endif %}
+{% if user.is_authenticated and object.owner_id == user.pk %}
 <p>
     <a href="{% url update_url_name object.pk %}">Редагувати</a>
     <a href="{% url delete_url_name object.pk %}">Видалити</a>
-    <a href="{% url list_url_name %}">До списку</a>
 </p>
+{% endif %}
+<p><a href="{% url list_url_name %}">До списку</a></p>
 {% endblock %}

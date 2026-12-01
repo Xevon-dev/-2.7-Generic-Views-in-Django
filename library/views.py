@@ -1,7 +1,19 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .models import Author, Book
+
+
+class OwnedEditingMixin(LoginRequiredMixin):
+    def get_queryset(self):
+        return super().get_queryset().filter(owner=self.request.user)
+
+
+class OwnedCreateMixin(LoginRequiredMixin):
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
 
 class LibraryContextMixin:
@@ -34,19 +46,19 @@ class AuthorDetailView(LibraryContextMixin, DetailView):
     template_name = "library/object_detail.html"
 
 
-class AuthorCreateView(LibraryContextMixin, CreateView):
+class AuthorCreateView(OwnedCreateMixin, LibraryContextMixin, CreateView):
     model = Author
     fields = ["name"]
     template_name = "library/object_form.html"
 
 
-class AuthorUpdateView(LibraryContextMixin, ReturnToDetailMixin, UpdateView):
+class AuthorUpdateView(OwnedEditingMixin, LibraryContextMixin, ReturnToDetailMixin, UpdateView):
     model = Author
     fields = ["name"]
     template_name = "library/object_form.html"
 
 
-class AuthorDeleteView(LibraryContextMixin, DeleteView):
+class AuthorDeleteView(OwnedEditingMixin, LibraryContextMixin, DeleteView):
     model = Author
     template_name = "library/object_confirm_delete.html"
     success_url = reverse_lazy("author-list")
@@ -55,6 +67,7 @@ class AuthorDeleteView(LibraryContextMixin, DeleteView):
 class BookListView(LibraryContextMixin, ListView):
     model = Book
     template_name = "library/object_list.html"
+    paginate_by = 10
 
 
 class BookDetailView(LibraryContextMixin, DetailView):
@@ -62,19 +75,19 @@ class BookDetailView(LibraryContextMixin, DetailView):
     template_name = "library/object_detail.html"
 
 
-class BookCreateView(LibraryContextMixin, CreateView):
+class BookCreateView(OwnedCreateMixin, LibraryContextMixin, CreateView):
     model = Book
     fields = ["title", "author"]
     template_name = "library/object_form.html"
 
 
-class BookUpdateView(LibraryContextMixin, ReturnToDetailMixin, UpdateView):
+class BookUpdateView(OwnedEditingMixin, LibraryContextMixin, ReturnToDetailMixin, UpdateView):
     model = Book
     fields = ["title", "author"]
     template_name = "library/object_form.html"
 
 
-class BookDeleteView(LibraryContextMixin, DeleteView):
+class BookDeleteView(OwnedEditingMixin, LibraryContextMixin, DeleteView):
     model = Book
     template_name = "library/object_confirm_delete.html"
     success_url = reverse_lazy("book-list")
